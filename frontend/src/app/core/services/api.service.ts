@@ -106,6 +106,10 @@ export class ApiService {
     return firstValueFrom(this.http.get(`${this.baseUrl}/parts/${partId}/image`, { responseType: 'blob' }));
   }
 
+  deleteImage(partId: number): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${this.baseUrl}/parts/${partId}/image`));
+  }
+
   async uploadDeviceImage(deviceId: number, file: File): Promise<void> {
     const form = new FormData();
     form.append('image', await prepareImageForUpload(file));

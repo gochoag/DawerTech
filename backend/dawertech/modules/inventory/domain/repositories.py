@@ -11,10 +11,19 @@ class SparePartRepository(ABC):
         pass
 
     @abstractmethod
+    def active_part(self, part_id: int):
+        pass
+
+    @abstractmethod
     def stock(self, part_id: int) -> int:
         pass
 
     @abstractmethod
     def stocks_for(self, part_ids: list[int]) -> dict[int, int]:
         pass
+
+    @abstractmethod
+    def add_movement(self, *, part_id: int, user_id: int, kind: str, delta: int, reason: str, price: int | None):
+        pass
+
 

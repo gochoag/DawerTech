@@ -1,5 +1,4 @@
 import os
-from pathlib import Path
 
 from alembic import context
 from dotenv import find_dotenv, load_dotenv
@@ -21,12 +20,12 @@ elif not os.getenv("DAWERTECH_DATABASE_URL") and not os.getenv("DAWERTECH_SECRET
         "(ej. 'Copy-Item .env.example .env' o 'cp .env.example .env') antes de ejecutar las migraciones."
     )
 
-database_url = os.getenv("DAWERTECH_DATABASE_URL", f"sqlite:///{Path.home() / 'dawertech-data' / 'inventory.sqlite3'}")
-if database_url.startswith("sqlite:///") and not database_url.endswith(":memory:"):
-    db_file_path = Path(database_url.removeprefix("sqlite:///"))
-    if db_file_path.parent and str(db_file_path.parent) != ".":
-        db_file_path.parent.mkdir(parents=True, exist_ok=True)
-config.set_main_option("sqlalchemy.url", database_url)
+database_url = os.getenv("DAWERTECH_DATABASE_URL", "").strip()
+if not database_url:
+    raise RuntimeError("DAWERTECH_DATABASE_URL no está configurada en el archivo .env")
+if not database_url.startswith("postgresql"):
+    raise RuntimeError("DAWERTECH_DATABASE_URL debe apuntar a PostgreSQL (D-004); SQLite está retirado")
+config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 target_metadata = Base.metadata
 
 

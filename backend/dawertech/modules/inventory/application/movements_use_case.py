@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 
 from dawertech.modules.inventory.domain.models import calculate_movement_delta
 from dawertech.modules.inventory.infrastructure.orm_models import MovementORM
-from dawertech.modules.inventory.infrastructure.sqlite_repositories import SqliteSparePartRepository
+from dawertech.modules.inventory.infrastructure.sqlalchemy_repositories import SqlAlchemySparePartRepository
 from dawertech.shared.domain.exceptions import InventoryRuleError
 
 
@@ -17,7 +17,7 @@ def register_movement(
     target_stock: int | None,
     unit_price_cents: int | None,
 ) -> tuple[MovementORM, int]:
-    repository = SqliteSparePartRepository(session)
+    repository = SqlAlchemySparePartRepository(session)
     part = repository.active_part(part_id)
     if not part:
         raise InventoryRuleError("not_found", "Repuesto no encontrado", 404)

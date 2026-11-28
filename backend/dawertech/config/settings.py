@@ -13,16 +13,7 @@ def resolve_media_dir(raw_path: str | Path | None = None) -> Path:
 
 
 def resolve_database_url(raw_url: str | None = None) -> str:
-    url = raw_url or os.getenv("DAWERTECH_DATABASE_URL", os.getenv("SQLALCHEMY_DATABASE_URI", ""))
-    if not url:
-        return f"sqlite:///{BASE_DIR / 'inventory.sqlite3'}"
-    if url.startswith("sqlite:///") and not url.endswith(":memory:"):
-        path_str = url.removeprefix("sqlite:///")
-        path = Path(path_str)
-        if not path.is_absolute():
-            path = (BASE_DIR / path).resolve()
-            return f"sqlite:///{path}"
-    return url
+    return (raw_url or os.getenv("DAWERTECH_DATABASE_URL", os.getenv("SQLALCHEMY_DATABASE_URI", ""))).strip()
 
 
 class Config:

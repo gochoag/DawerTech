@@ -257,7 +257,8 @@ export class DevicesComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.modalLock.reset();
+    if (this.timer) clearTimeout(this.timer);
+    this.closeCreateModal();
   }
 
   searchLater(): void {
@@ -311,10 +312,10 @@ export class DevicesComponent implements OnInit, OnDestroy {
   }
 
   closeCreateModal(): void {
+    if (!this.showCreateModal) return;
     this.showCreateModal = false;
     this.modalLock.unlock();
-    this.selectedImageFile = null;
-    this.imagePreview = null;
+    this.clearSelectedImage();
   }
 
   onDeviceFileSelected(file: File): void {
@@ -356,8 +357,7 @@ export class DevicesComponent implements OnInit, OnDestroy {
       this.brand = '';
       this.name = '';
       this.code = '';
-      this.selectedImageFile = null;
-      this.imagePreview = null;
+      this.clearSelectedImage();
       this.query = device.name;
       await this.load();
       this.closeCreateModal();

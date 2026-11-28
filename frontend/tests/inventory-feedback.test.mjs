@@ -4,11 +4,13 @@ import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 
-const source = name => ts.transpileModule(readFileSync(new URL(`../src/app/features/inventory/pages/${name}.component.ts`, import.meta.url), 'utf8'), {
+const transpileFile = url => ts.transpileModule(readFileSync(url, 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, experimentalDecorators: true },
 }).outputText;
-const detailSource = source('part-detail');
-const listSource = source('parts');
+const detailUrl = new URL('../src/app/features/inventory/pages/part-detail.component.ts', import.meta.url);
+const listUrl = new URL('../src/app/features/inventory/pages/parts.component.ts', import.meta.url);
+const detailSource = transpileFile(detailUrl);
+const listSource = transpileFile(listUrl);
 const existing = { id: 1, sku: 'BAT-001', name: 'Batería Samsung A02', variant: 'Original', category: 'Baterías', archived: false };
 const created = { ...existing, id: 2, sku: 'BAT-002', purchase_cents: 500, sale_cents: 1000, min_stock: 0, stock: 0, has_image: false, device_ids: [], is_universal: false };
 
@@ -31,16 +33,32 @@ function harness({ detail = true, matches = async () => ({ items: [existing], to
     [Router, { navigate: async path => { navigations.push(path); return true; } }],
   ]);
   const module = { exports: {} };
+  const localCache = new Map();
+  const makeRequire = baseUrl => name => {
+    if (name === '@angular/core') return { Component: () => value => value, HostListener: () => () => {}, ChangeDetectorRef, inject: token => deps.get(token) };
+    if (name === '@angular/router') return { ActivatedRoute, Router };
+    if (name === '../../../core/services') return { ApiService, ModalLockService, ToastService };
+    if (name === '../../../core/models') return { money: String, localDate: String };
+    if ((name.startsWith('./') || name.startsWith('../')) && !name.includes('/core/') && !name.includes('/shared/') && !name.endsWith('.component')) {
+      const targetUrl = new URL(`${name}.ts`, baseUrl);
+      if (!localCache.has(targetUrl.href)) {
+        const localModule = { exports: {} };
+        localCache.set(targetUrl.href, localModule.exports);
+        runInNewContext(transpileFile(targetUrl), {
+          exports: localModule.exports,
+          module: localModule,
+          require: makeRequire(targetUrl),
+        });
+        localCache.set(targetUrl.href, localModule.exports);
+      }
+      return localCache.get(targetUrl.href);
+    }
+    return {};
+  };
   runInNewContext(detail ? detailSource : listSource, {
     exports: module.exports, module, setTimeout, clearTimeout,
     URL: { createObjectURL: blob => { const value = `blob:${urls.length}`; urls.push({ value, blob }); return value; }, revokeObjectURL: value => revoked.push(value) },
-    require: name => {
-      if (name === '@angular/core') return { Component: () => value => value, HostListener: () => () => {}, ChangeDetectorRef, inject: token => deps.get(token) };
-      if (name === '@angular/router') return { ActivatedRoute, Router };
-      if (name === '../../../core/services') return { ApiService, ModalLockService, ToastService };
-      if (name === '../../../core/models') return { money: String, localDate: String };
-      return {};
-    },
+    require: makeRequire(detail ? detailUrl : listUrl),
   });
   const component = detail ? new module.exports.PartDetailComponent() : new module.exports.PartsComponent();
   if (detail) Object.assign(component.form, { name: existing.name, variant: 'AAA', category: existing.category });

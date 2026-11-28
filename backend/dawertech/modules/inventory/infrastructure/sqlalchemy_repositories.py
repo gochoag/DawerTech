@@ -6,7 +6,7 @@ from dawertech.modules.inventory.infrastructure.orm_models import MovementORM, P
 from dawertech.shared.infrastructure.database import db_session
 
 
-class SqliteSparePartRepository(SparePartRepository):
+class SqlAlchemySparePartRepository(SparePartRepository):
     def __init__(self, session: Session | None = None):
         self._session = session
 
@@ -80,5 +80,3 @@ class SqliteSparePartRepository(SparePartRepository):
         self.session.add(movement)
         self.session.flush()
         return movement
-
-
