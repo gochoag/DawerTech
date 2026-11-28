@@ -4,6 +4,7 @@ from pathlib import Path
 from dotenv import find_dotenv, load_dotenv
 from flask import Flask, jsonify
 from flask_cors import CORS
+from sqlalchemy import text
 from werkzeug.exceptions import HTTPException
 
 from dawertech.cli import register_cli
@@ -47,6 +48,10 @@ def create_app(test_config: dict | None = None) -> Flask:
         if "MEDIA_DIR" in test_config:
             app.config["MEDIA_DIR"] = str(resolve_media_dir(test_config["MEDIA_DIR"]))
 
+    if not app.config["DATABASE_URL"]:
+        raise RuntimeError("DAWERTECH_DATABASE_URL no está configurada en el archivo .env")
+    if not str(app.config["DATABASE_URL"]).startswith("postgresql"):
+        raise RuntimeError("DAWERTECH_DATABASE_URL debe apuntar a PostgreSQL (D-004); SQLite está retirado")
     if not app.config["SECRET_KEY"]:
         raise RuntimeError("DAWERTECH_SECRET_KEY no está configurada en el archivo .env")
     if len(app.config["SECRET_KEY"]) < 32:
@@ -97,9 +102,19 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.logger.exception("Unexpected server error: %s", error)
         return jsonify(error={"code": "internal_error", "message": "Error interno del servidor"}), 500
 
+    @app.get("/live")
+    def live():
+        return jsonify(status="ok")
+
     @app.get("/health")
     def health():
-        return jsonify(status="ok")
+        try:
+            with app.extensions["dawertech_engine"].connect() as connection:
+                connection.execute(text("SELECT 1"))
+        except Exception:
+            app.logger.warning("Fallo de conexión a la base de datos en /health")
+            return jsonify(status="error", database="unavailable"), 503
+        return jsonify(status="ok", database="ok")
 
     return app
 

@@ -27,7 +27,7 @@ import { IconComponent } from './icon.component';
         </div>
         <div>
           <strong class="text-sm font-black block group-hover:underline">Importar Catálogo (Excel / CSV)</strong>
-          <span class="text-xs font-bold text-black/60 block mt-0.5">Carga masiva validada de repuestos</span>
+          <span class="text-xs font-bold text-black/60 group-hover:text-black block mt-0.5">Carga masiva validada de repuestos</span>
         </div>
       </a>
 
@@ -37,7 +37,7 @@ import { IconComponent } from './icon.component';
         </div>
         <div>
           <strong class="text-sm font-black block group-hover:underline">Mi Cuenta</strong>
-          <span class="text-xs font-bold text-black/60 block mt-0.5">Seguridad, contraseña y sesiones</span>
+          <span class="text-xs font-bold text-black/60 group-hover:text-black block mt-0.5">Seguridad, contraseña y sesiones</span>
         </div>
       </a>
 
@@ -48,7 +48,7 @@ import { IconComponent } from './icon.component';
           </div>
           <div>
             <strong class="text-sm font-black block group-hover:underline">Gestión de Usuarios</strong>
-            <span class="text-xs font-bold text-black/60 block mt-0.5">Administrar equipo de técnicos</span>
+            <span class="text-xs font-bold text-black/60 group-hover:text-black block mt-0.5">Administrar equipo de técnicos</span>
           </div>
         </a>
       }

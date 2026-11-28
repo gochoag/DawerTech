@@ -1,9 +1,8 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
-from pathlib import Path
 
 from flask import current_app
-from sqlalchemy import Engine, create_engine, event
+from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 
@@ -12,22 +11,17 @@ class Base(DeclarativeBase):
 
 
 def make_engine(url: str) -> Engine:
-    if url.startswith("sqlite:///") and not url.endswith(":memory:"):
-        database_path = Path(url.removeprefix("sqlite:///"))
-        if database_path.parent and str(database_path.parent) != ".":
-            database_path.parent.mkdir(parents=True, exist_ok=True)
+    if not url or not url.startswith("postgresql"):
+        raise RuntimeError("DAWERTECH_DATABASE_URL debe apuntar a PostgreSQL (D-004); SQLite está retirado")
     # Sesiones en UTC: con una zona positiva, la sesión que vence en datetime.max no cabe en un datetime de Python.
     # Pool pequeño: en el VPS cada usuario de Postgres admite 20 conexiones = 2 workers x (3+2) x 2 versiones (azul/verde).
-    postgres = {"connect_args": {"options": "-c timezone=UTC"}, "pool_size": 3, "max_overflow": 2} if url.startswith("postgresql") else {}
-    engine = create_engine(url, pool_pre_ping=True, **postgres)
-    if engine.dialect.name == "sqlite":
-        @event.listens_for(engine, "connect")
-        def configure_sqlite(dbapi_connection, _connection_record):
-            cursor = dbapi_connection.cursor()
-            cursor.execute("PRAGMA foreign_keys=ON")
-            cursor.execute("PRAGMA busy_timeout=10000")
-            cursor.close()
-    return engine
+    return create_engine(
+        url,
+        pool_pre_ping=True,
+        connect_args={"options": "-c timezone=UTC"},
+        pool_size=3,
+        max_overflow=2,
+    )
 
 
 def db_session() -> Session:
@@ -38,8 +32,6 @@ def db_session() -> Session:
 def write_session() -> Iterator[Session]:
     engine = current_app.extensions["dawertech_engine"]
     with engine.connect() as connection:
-        if engine.dialect.name == "sqlite":
-            connection.exec_driver_sql("BEGIN IMMEDIATE")
         with Session(bind=connection, expire_on_commit=False) as session:
             try:
                 yield session

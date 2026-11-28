@@ -1,10 +1,11 @@
 from dawertech.modules.inventory.application.dtos import part_data
-from dawertech.modules.inventory.infrastructure.sqlite_repositories import SqliteSparePartRepository
+from dawertech.modules.inventory.domain.repositories import SparePartRepository
+from dawertech.modules.inventory.infrastructure.sqlalchemy_repositories import SqlAlchemySparePartRepository
 
 
 class SearchCompatibilityUseCase:
-    def __init__(self, repository: SqliteSparePartRepository | None = None):
-        self.repository = repository or SqliteSparePartRepository()
+    def __init__(self, repository: SparePartRepository | None = None):
+        self.repository: SparePartRepository = repository or SqlAlchemySparePartRepository()
 
     def execute(
         self,

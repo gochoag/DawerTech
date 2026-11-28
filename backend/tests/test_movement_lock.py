@@ -1,5 +1,5 @@
 from dawertech.modules.inventory.infrastructure.orm_models import PartORM
-from dawertech.modules.inventory.infrastructure.sqlite_repositories import SqliteSparePartRepository
+from dawertech.modules.inventory.infrastructure.sqlalchemy_repositories import SqlAlchemySparePartRepository
 
 
 class LockSession:
@@ -13,5 +13,5 @@ class LockSession:
 
 def test_active_part_locks_the_row_so_concurrent_movements_wait():
     session = LockSession()
-    SqliteSparePartRepository(session).active_part(7)
+    SqlAlchemySparePartRepository(session).active_part(7)
     assert session.calls == [(PartORM, 7, {"with_for_update": True})]

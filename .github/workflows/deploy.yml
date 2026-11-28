@@ -88,6 +88,7 @@ jobs:
         DAWERTECH_SECRET_KEY=solo-para-la-prueba-de-consumo-en-ci-0123456789
         DAWERTECH_DATABASE_URL=postgresql+psycopg://ci:ci@127.0.0.1:1/ci
         DAWERTECH_MEDIA_DIR=/tmp/media
+      ruta_salud: /live
       url_salud: https://api.dawer.cfd/health
       desplegar: ${{ github.event_name != 'pull_request' }}
     secrets:

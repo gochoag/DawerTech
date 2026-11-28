@@ -15,7 +15,7 @@ Prefijo: `/api/v1`. Todas las peticiones y respuestas de datos usan JSON. Los en
 | GET/POST | `/parts` | Buscar/listar y crear repuestos |
 | GET | `/parts/name-matches` | Aviso de nombres repetidos: `name`, `page`, `limit` y `exclude_id` opcional; incluye SKU, calidad, categoría y estado archivado |
 | GET/PATCH | `/parts/:id` | Detalle y edición; `archived` retira una referencia de la lista |
-| GET/POST | `/parts/:id/image` | Imagen opcional autenticada |
+| GET/POST/DELETE | `/parts/:id/image` | Imagen opcional autenticada (consultar, subir/reemplazar o eliminar) |
 | GET/POST | `/movements` | Historial y entrada, salida o ajuste |
 | GET | `/dashboard` | Totales, alertas y actividad |
 | GET | `/imports/template` | Plantilla CSV |
