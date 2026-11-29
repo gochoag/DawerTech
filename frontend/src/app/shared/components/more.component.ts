@@ -42,6 +42,16 @@ import { IconComponent } from './icon.component';
       </a>
 
       @if (auth.user()?.role === 'owner') {
+        <a routerLink="/intakes/settings" class="nb-card p-5 rounded-lg flex items-center gap-4 hover:bg-[#FFE600] transition-colors text-black no-underline group">
+          <div class="w-12 h-12 bg-[#4ADE80] border-2 border-black rounded-lg flex items-center justify-center nb-shadow-sm shrink-0">
+            <dt-icon name="bolt" sizeClass="w-6 h-6 text-black" />
+          </div>
+          <div>
+            <strong class="text-sm font-black block group-hover:underline">Ajustes del Taller y Accesos</strong>
+            <span class="text-xs font-bold text-black/60 group-hover:text-black block mt-0.5">Comprobante 80mm/A4, revisión y perfiles</span>
+          </div>
+        </a>
+
         <a routerLink="/users" class="nb-card p-5 rounded-lg flex items-center gap-4 hover:bg-[#FFE600] transition-colors text-black no-underline group">
           <div class="w-12 h-12 bg-[#C084FC] border-2 border-black rounded-lg flex items-center justify-center nb-shadow-sm shrink-0">
             <dt-icon name="users" sizeClass="w-6 h-6 text-black" />

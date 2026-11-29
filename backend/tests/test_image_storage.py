@@ -16,12 +16,12 @@ def photo(size=(1600, 1200), mode='RGB', color='orange', exif=None):
 
 def test_photos_are_bounded_webp_and_metadata_free(tmp_path):
     storage = LocalStorageService(tmp_path)
-    filename = storage.save_image(photo())
+    filename = storage.save_image(photo(size=(2000, 1500)))
     result = tmp_path / filename
-    assert result.stat().st_size <= 250 * 1024
+    assert result.stat().st_size <= 500 * 1024
     with Image.open(result) as image:
         assert image.format == 'WEBP'
-        assert max(image.size) <= 1200
+        assert max(image.size) <= 1400
         assert not image.getexif()
 
 
@@ -31,7 +31,7 @@ def test_complex_image_obeys_the_storage_budget(tmp_path):
         image.save(output, 'PNG')
     storage = LocalStorageService(tmp_path)
     filename = storage.save_image(output.getvalue())
-    assert (tmp_path / filename).stat().st_size <= 250 * 1024
+    assert (tmp_path / filename).stat().st_size <= 500 * 1024
 
 
 def test_orientation_is_applied_before_metadata_is_removed(tmp_path):
@@ -71,7 +71,7 @@ def test_invalid_or_oversized_dimensions_are_rejected(tmp_path):
     with pytest.raises(ApiProblem):
         storage.save_image(b'not an image')
     with pytest.raises(ApiProblem):
-        storage.save_image(photo(size=(4000, 3100)))
+        storage.save_image(photo(size=(5000, 3500)))
     assert list(tmp_path.iterdir()) == []
 
 

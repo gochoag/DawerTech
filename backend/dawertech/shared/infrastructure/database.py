@@ -51,10 +51,14 @@ def install_database(app) -> None:
 
 def seed_catalog_metadata(engine: Engine) -> None:
     try:
+        from dawertech.modules.intakes.infrastructure.orm_models import WorkshopSettingsORM
         Base.metadata.create_all(engine)
         with Session(bind=engine) as session:
             from sqlalchemy import select
             from dawertech.modules.inventory.infrastructure.orm_models import CategoryORM, VariantORM, PartORM
+
+            if not session.get(WorkshopSettingsORM, 1):
+                session.add(WorkshopSettingsORM(id=1))
 
             # Seed categories
             existing_cats = set(session.scalars(select(CategoryORM.name)).all())

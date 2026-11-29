@@ -53,13 +53,15 @@ import { DialogSurfaceDirective } from './dialog-surface.directive';
                   <span>Cambiar foto</span>
                 </button>
 
-                <button type="button"
-                  class="nb-btn bg-white hover:bg-neutral-100 text-black px-3 py-1.5 rounded text-xs font-black gap-1.5"
-                  [class.dt-clipboard-shortcut]="!directPasteAvailable"
-                  [disabled]="disabled || readingClipboard" (click)="pasteFromClipboard()">
-                  <dt-icon name="copy" sizeClass="w-3.5 h-3.5" />
-                  <span>{{ readingClipboard ? 'Pegando…' : directPasteAvailable ? 'Pegar imagen' : 'Pegar con Ctrl+V' }}</span>
-                </button>
+                @if (!isMobile()) {
+                  <button type="button"
+                    class="nb-btn bg-white hover:bg-neutral-100 text-black px-3 py-1.5 rounded text-xs font-black gap-1.5"
+                    [class.dt-clipboard-shortcut]="!directPasteAvailable"
+                    [disabled]="disabled || readingClipboard" (click)="pasteFromClipboard()">
+                    <dt-icon name="copy" sizeClass="w-3.5 h-3.5" />
+                    <span>{{ readingClipboard ? 'Pegando…' : directPasteAvailable ? 'Pegar imagen' : 'Pegar con Ctrl+V' }}</span>
+                  </button>
+                }
 
                 <button
                   type="button"
@@ -96,21 +98,25 @@ import { DialogSurfaceDirective } from './dialog-surface.directive';
                 <dt-icon name="plus" sizeClass="w-3.5 h-3.5" />
                 <span>Seleccionar imagen</span>
               </button>
-              <button type="button"
-                class="nb-btn bg-white hover:bg-neutral-100 text-black px-3 py-1 rounded text-xs font-black gap-1.5"
-                [class.dt-clipboard-shortcut]="!directPasteAvailable"
-                [disabled]="disabled || readingClipboard" (click)="pasteFromClipboard()">
-                <dt-icon name="copy" sizeClass="w-3.5 h-3.5" />
-                <span>{{ readingClipboard ? 'Pegando…' : directPasteAvailable ? 'Pegar imagen' : 'Pegar con Ctrl+V' }}</span>
-              </button>
+              @if (!isMobile()) {
+                <button type="button"
+                  class="nb-btn bg-white hover:bg-neutral-100 text-black px-3 py-1 rounded text-xs font-black gap-1.5"
+                  [class.dt-clipboard-shortcut]="!directPasteAvailable"
+                  [disabled]="disabled || readingClipboard" (click)="pasteFromClipboard()">
+                  <dt-icon name="copy" sizeClass="w-3.5 h-3.5" />
+                  <span>{{ readingClipboard ? 'Pegando…' : directPasteAvailable ? 'Pegar imagen' : 'Pegar con Ctrl+V' }}</span>
+                </button>
+              }
             </div>
           </div>
         }
       </div>
 
-      <p class="dt-desktop-paste-hint mt-2 text-[11px] font-bold text-black/60 dark:text-gray-300">
-        Copia una imagen y pégala en esta área con Ctrl+V (⌘+V en Mac).
-      </p>
+      @if (!isMobile()) {
+        <p class="dt-desktop-paste-hint mt-2 text-[11px] font-bold text-black/60 dark:text-gray-300">
+          Copia una imagen y pégala en esta área con Ctrl+V (⌘+V en Mac).
+        </p>
+      }
       @if (feedback) {
         <p role="status" class="mt-2 text-xs font-bold text-red-700 dark:text-red-300">{{ feedback }}</p>
       }
@@ -227,7 +233,7 @@ import { DialogSurfaceDirective } from './dialog-surface.directive';
 export class ImagePickerComponent implements OnInit, OnDestroy {
   @Input() previewUrl: string | null = null;
   @Input() label = 'Fotografía';
-  @Input() hint = 'PNG, JPEG o WebP hasta 5 MB';
+  @Input() hint = 'PNG, JPEG o WebP hasta 15 MB';
   @Input() disabled = false;
 
   @Output() fileSelected = new EventEmitter<File>();
@@ -388,8 +394,8 @@ export class ImagePickerComponent implements OnInit, OnDestroy {
       this.feedback = 'Elige una imagen PNG, JPEG o WebP.';
       return;
     }
-    if (!file.size || file.size > 5 * 1024 * 1024) {
-      this.feedback = file.size ? 'La imagen supera el límite de 5 MB.' : 'La imagen está vacía. Copia o selecciona otra.';
+    if (!file.size || file.size > 15 * 1024 * 1024) {
+      this.feedback = file.size ? 'La imagen supera el límite de 15 MB.' : 'La imagen está vacía. Copia o selecciona otra.';
       return;
     }
     this.fileSelected.emit(file);

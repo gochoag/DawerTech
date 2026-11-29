@@ -38,9 +38,14 @@ import { AppUpdateNoticeComponent } from './app-update-notice.component';
           </a>
         </div>
 
-        <!-- Right Quick Actions: Nuevo repuesto, Theme, Profile -->
+        <!-- Right Quick Actions: Nuevo ingreso, Nuevo repuesto, Theme, Profile -->
         <div class="dt-topbar-actions flex items-center gap-2 sm:gap-3">
-          <a routerLink="/parts/new" aria-label="Nuevo repuesto" class="dt-desktop-action nb-btn bg-[#FFE600] hover:bg-[#FFD700] text-black px-3 py-1.5 rounded-md text-xs sm:text-sm font-black gap-1.5">
+          <a routerLink="/intakes/new" aria-label="Nuevo ingreso" class="nb-btn bg-[#FFE600] hover:bg-[#FFD700] text-black px-3 py-1.5 rounded-md text-xs sm:text-sm font-black gap-1.5">
+            <dt-icon name="wrench" sizeClass="w-4 h-4" />
+            <span class="hidden sm:inline">Nuevo ingreso</span>
+          </a>
+
+          <a routerLink="/parts/new" aria-label="Nuevo repuesto" class="dt-desktop-action nb-btn bg-white hover:bg-[#FFE600] text-black px-3 py-1.5 rounded-md text-xs sm:text-sm font-black gap-1.5">
             <dt-icon name="plus" sizeClass="w-4 h-4" />
             <span class="hidden sm:inline">Nuevo repuesto</span>
           </a>
@@ -181,6 +186,18 @@ import { AppUpdateNoticeComponent } from './app-update-notice.component';
             </a>
 
             <a
+              routerLink="/intakes"
+              routerLinkActive="!bg-[#FFE600] !border-black !text-black nb-shadow-sm font-black"
+              class="flex items-center gap-3 px-3 py-2.5 font-bold text-xs rounded-md border-2 border-transparent hover:border-black hover:bg-[#FFFDF0] hover:nb-shadow-sm transition-all text-black no-underline"
+              [title]="!desktopOpen ? 'Ingresos' : ''"
+            >
+              <dt-icon name="wrench" sizeClass="w-5 h-5 shrink-0" />
+              @if (desktopOpen) {
+                <span>Ingresos</span>
+              }
+            </a>
+
+            <a
               routerLink="/parts"
               routerLinkActive="!bg-[#FFE600] !border-black !text-black nb-shadow-sm font-black"
               class="flex items-center gap-3 px-3 py-2.5 font-bold text-xs rounded-md border-2 border-transparent hover:border-black hover:bg-[#FFFDF0] hover:nb-shadow-sm transition-all text-black no-underline"
@@ -295,6 +312,9 @@ import { AppUpdateNoticeComponent } from './app-update-notice.component';
               <div class="space-y-1.5" (click)="closeMobileMenu()">
                 <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="!bg-[#FFE600] !border-black !text-black nb-shadow-sm font-black" class="flex items-center gap-3 px-3 py-2.5 font-bold text-xs rounded-md border-2 border-transparent text-black no-underline">
                   <dt-icon name="home" sizeClass="w-5 h-5" /> Resumen
+                </a>
+                <a routerLink="/intakes" routerLinkActive="!bg-[#FFE600] !border-black !text-black nb-shadow-sm font-black" class="flex items-center gap-3 px-3 py-2.5 font-bold text-xs rounded-md border-2 border-transparent text-black no-underline">
+                  <dt-icon name="wrench" sizeClass="w-5 h-5" /> Ingresos
                 </a>
                 <a routerLink="/parts" routerLinkActive="!bg-[#FFE600] !border-black !text-black nb-shadow-sm font-black" class="flex items-center gap-3 px-3 py-2.5 font-bold text-xs rounded-md border-2 border-transparent text-black no-underline">
                   <dt-icon name="box" sizeClass="w-5 h-5" /> Repuestos

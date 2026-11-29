@@ -10,6 +10,12 @@ import { DevicesComponent } from './features/devices';
 import { MovementsComponent } from './features/movements';
 import { ImportComponent } from './features/import';
 import { AccountComponent, UsersComponent } from './features/account';
+import {
+  IntakeDetailComponent,
+  IntakeNewComponent,
+  IntakesComponent,
+  WorkshopSettingsComponent,
+} from './features/intakes';
 
 const signedIn: CanActivateFn = async () => {
   const auth = inject(AuthService);
@@ -42,6 +48,10 @@ export const routes: Routes = [
     path: '', component: ShellComponent, canActivate: [signedIn], children: [
       { path: 'account', component: AccountComponent },
       { path: '', component: DashboardComponent, canActivate: [passwordReady] },
+      { path: 'intakes', component: IntakesComponent, canActivate: [passwordReady] },
+      { path: 'intakes/new', component: IntakeNewComponent, canActivate: [passwordReady] },
+      { path: 'intakes/settings', component: WorkshopSettingsComponent, canActivate: [passwordReady, owner] },
+      { path: 'intakes/:id', component: IntakeDetailComponent, canActivate: [passwordReady] },
       { path: 'parts', component: PartsComponent, canActivate: [passwordReady] },
       { path: 'parts/new', component: PartDetailComponent, canActivate: [passwordReady] },
       { path: 'parts/:id', component: PartDetailComponent, canActivate: [passwordReady] },

@@ -4,6 +4,7 @@
 2. Si la petición contradice una decisión registrada, avísalo y pregunta antes de cambiar nada.
 3. Para ubicar código, consulta el mapa de `graphify-out/` antes de buscar o abrir archivos (ver «Mapa del código»).
 4. Trabaja en modo Ponytail (ver «Ponytail»).
+5. Antes de implementar algo con riesgos reales de seguridad, privacidad, rendimiento/RAM o deuda técnica, adviértelo de frente al usuario y propón la alternativa segura primero.
 
 # Archivos de reglas
 

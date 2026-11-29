@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { ApiService, ModalLockService, ToastService } from '../../../core/services';
 import { Device, Movement, Part, PartNameMatch } from '../../../core/models';
-import { DialogSurfaceDirective, IconComponent, ImagePickerComponent } from '../../../shared/components';
+import { ClearZeroOnFocusDirective, DialogSurfaceDirective, IconComponent, ImagePickerComponent } from '../../../shared/components';
 import { CatalogComboboxComponent } from '../components/catalog-combobox.component';
 import { CatalogOptionModalComponent } from '../components/catalog-option-modal.component';
 import { DeviceCompatibilityPickerComponent } from '../components/device-compatibility-picker.component';
@@ -27,6 +27,7 @@ import {
   imports: [
     CatalogComboboxComponent,
     CatalogOptionModalComponent,
+    ClearZeroOnFocusDirective,
     DeviceCompatibilityPickerComponent,
     DialogSurfaceDirective,
     FormsModule,
@@ -214,6 +215,7 @@ import {
                     type="number"
                     min="0"
                     step="0.01"
+                    dtClearZero
                     [(ngModel)]="form.purchase"
                     required
                     class="nb-input w-full p-2 text-xs font-mono font-bold rounded"
@@ -230,45 +232,48 @@ import {
                     type="number"
                     min="0"
                     step="0.01"
+                    dtClearZero
                     [(ngModel)]="form.sale"
                     required
                     class="nb-input w-full p-2 text-xs font-mono font-bold rounded"
                   />
                 </div>
 
-                <!-- Minimum Stock -->
-                <div [class]="isNew ? 'xl:col-span-2' : ''">
-                  <label class="block text-xs font-black uppercase text-black mb-1" for="part-detail-minimum">Stock Mínimo</label>
-                  <input
-                    id="part-detail-minimum"
-                    aria-label="Stock mínimo"
-                    name="minimum"
-                    type="number"
-                    min="0"
-                    step="1"
-                    [(ngModel)]="form.minimum"
-                    required
-                    class="nb-input w-full p-2 text-xs font-mono font-bold rounded"
-                  />
-                </div>
-
-                <!-- Initial Stock (creation only) -->
+                <!-- Initial Stock (creation only, shown first on the left) -->
                 @if (isNew) {
                   <div class="xl:col-span-2">
-                    <label class="block text-xs font-black uppercase text-black mb-1" for="part-detail-initial">Existencia Inicial</label>
+                    <label class="block text-xs font-black uppercase text-black mb-1" for="part-detail-initial">¿Cuántos tienes?</label>
                     <input
                       id="part-detail-initial"
-                      aria-label="Stock inicial"
+                      aria-label="¿Cuántos tienes?"
                       name="initial"
                       type="number"
                       min="0"
                       step="1"
+                      dtClearZero
                       [(ngModel)]="form.initial"
                       required
                       class="nb-input w-full p-2 text-xs font-mono font-bold rounded"
                     />
                   </div>
                 }
+
+                <!-- Minimum Stock Alert (shown on the right) -->
+                <div [class]="isNew ? 'xl:col-span-2' : ''">
+                  <label class="block text-xs font-black uppercase text-black mb-1" for="part-detail-minimum">Avisar cuando queden</label>
+                  <input
+                    id="part-detail-minimum"
+                    aria-label="Avisar cuando queden"
+                    name="minimum"
+                    type="number"
+                    min="0"
+                    step="1"
+                    dtClearZero
+                    [(ngModel)]="form.minimum"
+                    required
+                    class="nb-input w-full p-2 text-xs font-mono font-bold rounded"
+                  />
+                </div>
               </div>
 
               <!-- Photo Upload Block on Creation -->
@@ -276,7 +281,7 @@ import {
                 <div class="p-4 bg-[#FFFDF0] dark:bg-[#1E2028] border-2 border-black rounded-lg">
                   <dt-image-picker
                     label="Fotografía del repuesto (opcional)"
-                    hint="PNG, JPEG o WebP hasta 5 MB. Se subirá al crear el repuesto."
+                    hint="PNG, JPEG o WebP hasta 15 MB. Se subirá al crear el repuesto."
                     [previewUrl]="selectedPhotoPreview"
                     (fileSelected)="onPhotoFileSelected($event)"
                     (cleared)="clearSelectedPhoto()"
