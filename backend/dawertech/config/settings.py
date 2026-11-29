@@ -21,5 +21,5 @@ class Config:
     DATABASE_URL = resolve_database_url()
     MEDIA_DIR = resolve_media_dir()
     CORS_ORIGINS = os.getenv("DAWERTECH_CORS_ORIGINS", "http://localhost:4200,http://localhost:8100,https://localhost")
-    MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MiB máx por imagen
+    MAX_CONTENT_LENGTH = 8 * 1024 * 1024  # 8 MiB máx por petición (el cliente comprime a WebP antes de enviar)
 

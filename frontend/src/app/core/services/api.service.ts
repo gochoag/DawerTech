@@ -3,7 +3,20 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../config';
-import { Device, Movement, PageResult, Part, PartNameMatch, User } from '../models';
+import {
+  Device,
+  IntakeListResult,
+  IntakePhoto,
+  IntakePhotoKind,
+  IntakePreset,
+  Movement,
+  PageResult,
+  Part,
+  PartNameMatch,
+  ServiceIntake,
+  User,
+  WorkshopSettings,
+} from '../models';
 import { AuthService } from './auth.service';
 import { prepareImageForUpload } from '../http/prepare-image';
 
@@ -13,6 +26,8 @@ export interface Dashboard {
   low_stock_count: number;
   low_stock: Part[];
   recent_movements: Movement[];
+  active_intakes_count: number;
+  ready_intakes_count: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -160,6 +175,97 @@ export class ApiService {
 
   changePassword(oldPassword: string, newPassword: string): Promise<void> {
     return firstValueFrom(this.http.post<void>(`${this.baseUrl}/auth/password`, { old_password: oldPassword, new_password: newPassword }));
+  }
+
+  // --- Ingresos de taller, accesos rápidos y ajustes de comprobante ---
+
+  workshopSettings(): Promise<WorkshopSettings> {
+    return firstValueFrom(this.http.get<WorkshopSettings>(`${this.baseUrl}/workshop/settings`));
+  }
+
+  updateWorkshopSettings(data: Partial<WorkshopSettings>): Promise<WorkshopSettings> {
+    return firstValueFrom(this.http.patch<WorkshopSettings>(`${this.baseUrl}/workshop/settings`, data));
+  }
+
+  intakePresets(includeInactive = false): Promise<{ items: IntakePreset[] }> {
+    const params: Record<string, string> = includeInactive ? { all: 'true' } : {};
+    return firstValueFrom(this.http.get<{ items: IntakePreset[] }>(`${this.baseUrl}/workshop/presets`, { params }));
+  }
+
+  createIntakePreset(data: Record<string, unknown>): Promise<IntakePreset> {
+    return firstValueFrom(this.http.post<IntakePreset>(`${this.baseUrl}/workshop/presets`, data));
+  }
+
+  updateIntakePreset(id: number, data: Record<string, unknown>): Promise<IntakePreset> {
+    return firstValueFrom(this.http.patch<IntakePreset>(`${this.baseUrl}/workshop/presets/${id}`, data));
+  }
+
+  deleteIntakePreset(id: number): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${this.baseUrl}/workshop/presets/${id}`));
+  }
+
+  intakes(status = 'active', q = '', page = 1): Promise<IntakeListResult> {
+    const params: Record<string, string> = { status, q, page: String(page), limit: '30' };
+    return firstValueFrom(this.http.get<IntakeListResult>(`${this.baseUrl}/intakes`, { params }));
+  }
+
+  intake(id: number): Promise<ServiceIntake> {
+    return firstValueFrom(this.http.get<ServiceIntake>(`${this.baseUrl}/intakes/${id}`));
+  }
+
+  createIntake(data: Record<string, unknown>): Promise<ServiceIntake> {
+    return firstValueFrom(this.http.post<ServiceIntake>(`${this.baseUrl}/intakes`, data));
+  }
+
+  updateIntake(id: number, data: Record<string, unknown>): Promise<ServiceIntake> {
+    return firstValueFrom(this.http.patch<ServiceIntake>(`${this.baseUrl}/intakes/${id}`, data));
+  }
+
+  deliverIntake(id: number, data: Record<string, unknown> = {}): Promise<ServiceIntake> {
+    return firstValueFrom(this.http.post<ServiceIntake>(`${this.baseUrl}/intakes/${id}/deliver`, data));
+  }
+
+  rejectIntake(id: number, data: Record<string, unknown> = {}): Promise<ServiceIntake> {
+    return firstValueFrom(this.http.post<ServiceIntake>(`${this.baseUrl}/intakes/${id}/reject`, data));
+  }
+
+  addIntakePart(intakeId: number, data: { part_id: number; quantity: number; unit_price_cents?: number }): Promise<ServiceIntake> {
+    return firstValueFrom(this.http.post<ServiceIntake>(`${this.baseUrl}/intakes/${intakeId}/parts`, data));
+  }
+
+  updateIntakePart(intakeId: number, itemId: number, unitPriceCents: number): Promise<ServiceIntake> {
+    return firstValueFrom(
+      this.http.patch<ServiceIntake>(`${this.baseUrl}/intakes/${intakeId}/parts/${itemId}`, {
+        unit_price_cents: unitPriceCents,
+      }),
+    );
+  }
+
+  deleteIntakePart(intakeId: number, itemId: number): Promise<ServiceIntake> {
+    return firstValueFrom(this.http.delete<ServiceIntake>(`${this.baseUrl}/intakes/${intakeId}/parts/${itemId}`));
+  }
+
+  async uploadIntakePhotos(intakeId: number, files: File[], kind: IntakePhotoKind, caption = ''): Promise<{ photos: IntakePhoto[] }> {
+    // Sube de una en una ya comprimidas en cliente para mantener estable el consumo de RAM del VPS.
+    const uploaded: IntakePhoto[] = [];
+    for (const file of files) {
+      const form = new FormData();
+      form.append('kind', kind);
+      if (caption.trim()) form.append('caption', caption.trim());
+      form.append('images', await prepareImageForUpload(file));
+      const res = await firstValueFrom(this.http.post<{ photos: IntakePhoto[] }>(`${this.baseUrl}/intakes/${intakeId}/photos`, form));
+      uploaded.push(...res.photos);
+    }
+    return { photos: uploaded };
+  }
+
+  deleteIntakePhoto(intakeId: number, photoId: number): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${this.baseUrl}/intakes/${intakeId}/photos/${photoId}`));
+  }
+
+  intakePhoto(intakeId: number, photoId: number): Promise<Blob> {
+    // Carga autenticada vía Authorization: Bearer (sin exponer JWT en la URL ni logs).
+    return firstValueFrom(this.http.get(`${this.baseUrl}/intakes/${intakeId}/photos/${photoId}`, { responseType: 'blob' }));
   }
 }
 

@@ -19,6 +19,7 @@ from dawertech.modules.inventory.application.search_compatibility_use_case impor
 from dawertech.modules.inventory.application.sku_generator import generate_smart_sku
 from dawertech.modules.inventory.application.update_part_use_case import UpdatePartUseCase
 from dawertech.modules.inventory.infrastructure.orm_models import CategoryORM, MovementORM, PartORM, VariantORM
+from dawertech.modules.intakes.infrastructure.orm_models import ServiceIntakeORM
 from dawertech.modules.inventory.infrastructure.sqlalchemy_repositories import SqlAlchemySparePartRepository
 from dawertech.shared.domain.exceptions import ApiProblem, InventoryRuleError
 from dawertech.shared.infrastructure.database import db_session, write_session
@@ -233,12 +234,20 @@ def dashboard():
         stocks = repo.stocks_for([p.id for p in parts])
         low = [part_data(p, stocks.get(p.id, 0)) for p in parts if stocks.get(p.id, 0) <= p.min_stock]
         recent = session.scalars(select(MovementORM).order_by(MovementORM.created_at.desc(), MovementORM.id.desc()).limit(8))
+        active_intakes_count = session.scalar(
+            select(func.count(ServiceIntakeORM.id)).where(ServiceIntakeORM.status != "delivered")
+        ) or 0
+        ready_intakes_count = session.scalar(
+            select(func.count(ServiceIntakeORM.id)).where(ServiceIntakeORM.status == "ready")
+        ) or 0
         return {
             "part_count": len(parts),
             "unit_count": sum(stocks.values()),
             "low_stock_count": len(low),
             "low_stock": low[:10],
             "recent_movements": [movement_data(m) for m in recent],
+            "active_intakes_count": int(active_intakes_count),
+            "ready_intakes_count": int(ready_intakes_count),
         }
 
 

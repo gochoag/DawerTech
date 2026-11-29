@@ -202,9 +202,21 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
 @media (forced-colors: active) {
   select.nb-input { appearance: auto; background-image: none; padding-inline-end: .75rem !important; }
 }
-:where(button, a, input, select, textarea):focus-visible {
-  outline: 3px solid var(--nb-on-surface, var(--nb-text));
-  outline-offset: 3px;
+:where(button, a, input:not(.nb-input), select:not(.nb-input), textarea:not(.nb-input)):focus-visible {
+  outline: 2px solid var(--nb-on-surface, var(--nb-text));
+  outline-offset: 2px;
+}
+.nb-input:focus,
+.nb-input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--nb-yellow), 4px 4px 0px var(--nb-shadow);
+  background-color: var(--nb-input);
+}
+.dark .nb-input:focus,
+.dark .nb-input:focus-visible {
+  outline: none;
+  border-color: var(--nb-yellow);
+  box-shadow: 3px 3px 0px var(--nb-shadow);
 }
 dt-icon { flex-shrink: 0; }
 .parts-page-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem 1rem; }
@@ -573,5 +585,20 @@ input[type="file"]::file-selector-button:active {
 .dark input[type="file"]::file-selector-button:hover {
   background-color: #FFD700 !important;
   color: #000000 !important;
+}
+
+#dt-print-sheet-host {
+  display: none;
+}
+
+@media print {
+  body:has(#dt-print-sheet-host) > :not(#dt-print-sheet-host) {
+    display: none !important;
+  }
+  #dt-print-sheet-host {
+    display: block !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
 }
 

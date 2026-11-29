@@ -73,7 +73,7 @@ def make_access_token(user_id: int, session_id: int) -> str:
 SESSION_ROTATION_GRACE_SECONDS = 300  # 5 minutes rotation grace period to allow concurrent tab requests
 
 
-def require_auth(owner_only: bool = False):
+def require_auth(owner_only: bool = False, allow_query_token: bool = True):
     def decorator(handler):
         @wraps(handler)
         def wrapper(*args, **kwargs):
@@ -81,7 +81,7 @@ def require_auth(owner_only: bool = False):
             raw_token = ""
             if header.startswith("Bearer "):
                 raw_token = header[7:].strip()
-            elif request.args.get("token"):
+            elif allow_query_token and request.args.get("token"):
                 raw_token = request.args.get("token", "").strip()
 
             if not raw_token:

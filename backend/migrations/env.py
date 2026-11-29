@@ -6,6 +6,7 @@ from sqlalchemy import engine_from_config, pool
 
 from dawertech.modules.auth.infrastructure import orm_models as _auth_models  # noqa: F401
 from dawertech.modules.devices.infrastructure import orm_models as _device_models  # noqa: F401
+from dawertech.modules.intakes.infrastructure import orm_models as _intake_models  # noqa: F401
 from dawertech.modules.inventory.infrastructure import orm_models as _inventory_models  # noqa: F401
 from dawertech.shared.infrastructure.database import Base
 

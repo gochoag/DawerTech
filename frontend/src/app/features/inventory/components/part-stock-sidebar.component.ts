@@ -36,7 +36,7 @@ import {
     <div class="nb-card p-5 rounded-lg">
       <dt-image-picker
         label="Fotografía del repuesto"
-        hint="PNG, JPEG o WebP hasta 5 MB"
+        hint="PNG, JPEG o WebP hasta 15 MB"
         [previewUrl]="imageUrl()"
         (fileSelected)="photoSelected.emit($event)"
         (cleared)="photoCleared.emit()"

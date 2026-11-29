@@ -11,6 +11,7 @@ from dawertech.cli import register_cli
 from dawertech.config.settings import Config, resolve_database_url, resolve_media_dir
 from dawertech.modules.auth.presentation.routes import auth_bp
 from dawertech.modules.devices.presentation.routes import devices_bp
+from dawertech.modules.intakes.presentation.routes import intakes_bp
 from dawertech.modules.inventory.presentation.routes import inventory_bp
 from dawertech.shared.domain.exceptions import ApiProblem, InventoryRuleError
 from dawertech.shared.infrastructure.database import install_database
@@ -71,6 +72,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.register_blueprint(auth_bp, url_prefix="/api/v1")
     app.register_blueprint(devices_bp, url_prefix="/api/v1")
     app.register_blueprint(inventory_bp, url_prefix="/api/v1")
+    app.register_blueprint(intakes_bp, url_prefix="/api/v1")
     app.register_blueprint(apk_bp)  # /download-apk, sin prefijo: la web lo pide en su mismo dominio
 
     register_cli(app)

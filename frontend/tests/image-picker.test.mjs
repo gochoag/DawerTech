@@ -106,8 +106,8 @@ test('unsupported and oversized images are rejected before any upload', () => {
   const picker = harness();
   picker.onPaste(pasteEvent(image('vector.svg', 'image/svg+xml')));
   assert.match(picker.feedback, /PNG, JPEG o WebP/);
-  picker.onPaste(pasteEvent(new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'large.png', { type: 'image/png' })));
-  assert.match(picker.feedback, /5 MB/);
+  picker.onPaste(pasteEvent(new File([new Uint8Array(15 * 1024 * 1024 + 1)], 'large.png', { type: 'image/png' })));
+  assert.match(picker.feedback, /15 MB/);
   picker.onPaste(pasteEvent(new File([], 'empty.png', { type: 'image/png' })));
   assert.match(picker.feedback, /vacía/);
   assert.equal(picker.fileSelected.values.length, 0);

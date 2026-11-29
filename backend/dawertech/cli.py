@@ -14,6 +14,8 @@ from dawertech.modules.auth.infrastructure.orm_models import UserORM
 from dawertech.modules.auth.infrastructure.security import hash_password, revoke_user_sessions
 from dawertech.modules.devices.application.device_service import seed_devices
 from dawertech.modules.devices.infrastructure.orm_models import DeviceORM
+from dawertech.modules.intakes.application.intake_service import SENSITIVE_RETENTION_DAYS, purge_expired_sensitive_data
+from dawertech.modules.intakes.infrastructure.orm_models import IntakePhotoORM
 from dawertech.modules.inventory.infrastructure.orm_models import PartORM
 from dawertech.shared.infrastructure.local_storage import LocalStorageService
 from dawertech.shared.infrastructure.database import write_session
@@ -32,6 +34,7 @@ def register_cli(app) -> None:
         with current_app.extensions['dawertech_session_factory']() as session:
             referenced = set(session.scalars(select(PartORM.image_name).where(PartORM.image_name.is_not(None))))
             referenced.update(session.scalars(select(DeviceORM.image_name).where(DeviceORM.image_name.is_not(None))))
+            referenced.update(session.scalars(select(IntakePhotoORM.image_name).where(IntakePhotoORM.image_name.is_not(None))))
         candidates = [file for file in storage.upload_dir.glob('*.webp') if file.name not in referenced and file.stat().st_mtime < time.time() - 86400]
         total = sum(file.stat().st_size for file in candidates)
         click.echo(f"Fotos sin registro: {len(candidates)} ({total / 1024 / 1024:.2f} MiB).")
@@ -41,6 +44,23 @@ def register_cli(app) -> None:
             click.echo('Limpieza completada.')
         else:
             click.echo('No se elimino nada. Haz un respaldo y ejecuta con --aplicar para confirmar.')
+
+    @app.cli.command("limpiar-cedulas", help="Limpia fotos de cédula y claves de ingresos entregados vencida la garantía.")
+    @click.option("--dias", default=SENSITIVE_RETENTION_DAYS, show_default=True, type=int, help="Días tras la entrega.")
+    @click.option("--aplicar", is_flag=True, help="Aplica el borrado; sin esta bandera solo muestra el resumen.")
+    def cmd_limpiar_cedulas(dias: int, aplicar: bool):
+        storage = LocalStorageService(current_app.config["MEDIA_DIR"])
+        with write_session() as session:
+            result = purge_expired_sensitive_data(session, storage, retention_days=dias, dry_run=not aplicar)
+        click.echo(
+            f"Ingresos vencidos (>{dias} días): {result['affected_intakes']} | "
+            f"Cédulas: {result['expired_id_photos']} ({result['freed_bytes'] / 1024 / 1024:.2f} MiB) | "
+            f"Claves/patrones: {result['expired_passcodes']}."
+        )
+        if aplicar:
+            click.echo("Limpieza de privacidad completada.")
+        else:
+            click.echo("Vista previa sin cambios. Ejecuta con --aplicar para confirmar.")
 
     def _create_owner(email: str, name: str) -> None:
         email = email.lower().strip()

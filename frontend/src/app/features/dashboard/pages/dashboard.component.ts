@@ -1,13 +1,14 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
-import { ApiService, Dashboard } from '../../../core/services';
-import { localDate } from '../../../core/models';
-import { IconComponent } from '../../../shared/components';
+import { ApiService, Dashboard, ModalLockService, ToastService } from '../../../core/services';
+import { localDate, Part } from '../../../core/models';
+import { DialogSurfaceDirective, IconComponent } from '../../../shared/components';
 
 @Component({
   standalone: true,
-  imports: [RouterLink, IconComponent],
+  imports: [FormsModule, RouterLink, IconComponent, DialogSurfaceDirective],
   template: `
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
@@ -22,8 +23,12 @@ import { IconComponent } from '../../../shared/components';
           Inventario físico, piezas en stock y movimientos de mostrador.
         </p>
       </div>
-      <div class="flex items-center gap-2">
-        <a routerLink="/parts/new" class="nb-btn bg-[#FFE600] hover:bg-[#FFD700] text-black px-4 py-2 rounded-md text-xs sm:text-sm font-black gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <a routerLink="/intakes/new" class="nb-btn bg-[#FFE600] hover:bg-[#FFD700] text-black px-4 py-2 rounded-md text-xs sm:text-sm font-black gap-2">
+          <dt-icon name="wrench" sizeClass="w-4 h-4" />
+          <span>Nuevo ingreso</span>
+        </a>
+        <a routerLink="/parts/new" class="nb-btn bg-white hover:bg-[#FFE600] text-black px-4 py-2 rounded-md text-xs sm:text-sm font-black gap-2">
           <dt-icon name="plus" sizeClass="w-4 h-4" />
           <span>Añadir repuesto</span>
         </a>
@@ -49,7 +54,21 @@ import { IconComponent } from '../../../shared/components';
     }
     @else if (data) {
       <!-- Neobrutalist Stat Cards Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <!-- Stat 0: Equipos en taller -->
+        <a routerLink="/intakes" class="bg-[#4ADE80] border-[2.5px] border-black nb-shadow p-5 rounded-lg flex items-center justify-between text-black no-underline hover:-translate-y-0.5 transition-transform">
+          <div>
+            <span class="text-xs font-black uppercase tracking-wider block text-black">Equipos en Taller</span>
+            <span class="text-4xl font-black text-black tracking-tight block mt-1 font-mono">{{ data.active_intakes_count }}</span>
+            <span class="text-xs font-black uppercase tracking-wide block mt-1 text-black">
+              {{ data.ready_intakes_count }} listos para retirar
+            </span>
+          </div>
+          <div class="w-14 h-14 bg-white border-2 border-black rounded-lg flex items-center justify-center nb-shadow-sm shrink-0">
+            <dt-icon name="wrench" sizeClass="w-7 h-7 text-black" />
+          </div>
+        </a>
+
         <!-- Stat 1: Referencias Activas -->
         <div class="bg-[#FFE600] border-[2.5px] border-black nb-shadow p-5 rounded-lg flex items-center justify-between">
           <div>
@@ -114,20 +133,34 @@ import { IconComponent } from '../../../shared/components';
             @else {
               <div class="divide-y-2 divide-black/10">
                 @for (part of data.low_stock; track part.id) {
-                  <a [routerLink]="['/parts', part.id]" class="flex items-center justify-between py-3 px-2 hover:bg-[#FFFDF0] rounded transition-colors group text-black no-underline">
-                    <div class="flex items-center gap-3">
-                      <div class="w-9 h-9 bg-white border-2 border-black rounded flex items-center justify-center font-mono font-black text-xs group-hover:bg-[#FFE600] transition-colors nb-shadow-sm">
+                  <div class="flex items-center justify-between gap-2 py-3 px-2 hover:bg-[#FFFDF0] rounded transition-colors">
+                    <a [routerLink]="['/parts', part.id]" class="flex items-center gap-3 min-w-0 flex-1 group text-black no-underline">
+                      <div class="w-9 h-9 bg-white border-2 border-black rounded flex items-center justify-center font-mono font-black text-xs group-hover:bg-[#FFE600] transition-colors nb-shadow-sm shrink-0">
                         {{ part.sku.slice(0, 2) }}
                       </div>
-                      <div>
-                        <strong class="text-xs font-black block group-hover:underline">{{ part.name }}</strong>
-                        <span class="text-[11px] font-mono font-bold text-black/60">{{ part.sku }}</span>
+                      <div class="min-w-0">
+                        <strong class="text-xs font-black block group-hover:underline truncate">{{ part.name }}</strong>
+                        <span class="text-[11px] font-mono font-bold text-black/60 block truncate">
+                          {{ part.sku }} · mín. {{ part.min_stock }}
+                        </span>
                       </div>
+                    </a>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="nb-badge bg-[#FF5A5F] text-white font-mono text-xs">
+                        {{ part.stock }} uds
+                      </span>
+                      <button
+                        type="button"
+                        class="nb-btn bg-[#4ADE80] hover:bg-green-400 text-black px-2.5 py-1 text-xs font-black rounded gap-1"
+                        (click)="openRestock(part)"
+                        [attr.aria-label]="'Reponer stock de ' + part.name"
+                        title="Reponer stock"
+                      >
+                        <dt-icon name="plus" sizeClass="w-3.5 h-3.5" />
+                        <span class="hidden sm:inline">Reponer</span>
+                      </button>
                     </div>
-                    <span class="nb-badge bg-[#FF5A5F] text-white font-mono text-xs">
-                      {{ part.stock }} uds
-                    </span>
-                  </a>
+                  </div>
                 }
               </div>
             }
@@ -187,29 +220,224 @@ import { IconComponent } from '../../../shared/components';
         </div>
       </div>
     }
+
+    @if (restockPart) {
+      <div
+        class="dt-modal-overlay fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"
+        (click)="closeRestock()"
+        (wheel)="$event.stopPropagation(); $event.preventDefault()"
+        (touchmove)="$event.stopPropagation(); $event.preventDefault()"
+      >
+        <div
+          dtDialogSurface
+          (dtDismiss)="closeRestock()"
+          class="bg-white border-[3.5px] border-black nb-shadow-xl p-6 rounded-lg max-w-md w-full relative"
+          (click)="$event.stopPropagation()"
+        >
+          <div class="flex justify-between items-start gap-2 pb-3 border-b-2 border-black mb-4">
+            <div class="min-w-0">
+              <div class="inline-block nb-badge bg-[#4ADE80] text-black uppercase text-[9px] font-black mb-1">
+                Reposición rápida
+              </div>
+              <h3 class="font-black text-lg text-black leading-tight">{{ restockPart.name }}</h3>
+              <p class="text-xs font-mono font-bold text-black/60 mt-0.5">
+                {{ restockPart.sku }} · Actual: {{ restockPart.stock }} uds · Aviso: {{ restockPart.min_stock }} uds
+              </p>
+            </div>
+            <button
+              type="button"
+              class="nb-btn bg-white hover:bg-neutral-100 text-black w-7 h-7 rounded p-0 shrink-0"
+              (click)="closeRestock()"
+              aria-label="Cerrar diálogo"
+            >
+              <dt-icon name="close" sizeClass="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <form (ngSubmit)="submitRestock()" class="space-y-4">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <label for="dashboard-restock-qty" class="block text-xs font-black uppercase text-black">
+                  Unidades a agregar
+                </label>
+                <div class="flex flex-wrap items-center gap-1">
+                  @for (q of [1, 2, 5, 10]; track q) {
+                    <button
+                      type="button"
+                      class="dt-quantity-preset nb-btn px-2 py-0.5 text-[10px] font-mono font-black rounded text-black"
+                      [class.bg-[#FFE600]]="restockQuantity === q"
+                      [class.bg-white]="restockQuantity !== q"
+                      (click)="restockQuantity = q"
+                    >
+                      +{{ q }}
+                    </button>
+                  }
+                </div>
+              </div>
+              <input
+                id="dashboard-restock-qty"
+                type="number"
+                name="restockQuantity"
+                [(ngModel)]="restockQuantity"
+                min="1"
+                step="1"
+                required
+                class="nb-input w-full p-2 text-sm font-mono font-bold rounded"
+              />
+              <p class="text-[11px] font-bold text-black/70 mt-1">
+                Nuevo stock: <strong class="font-mono text-black">{{ restockPreviewStock() }} uds</strong>
+              </p>
+            </div>
+
+            <div>
+              <label for="dashboard-restock-reason" class="block text-xs font-black uppercase text-black mb-1">
+                Motivo
+              </label>
+              <input
+                id="dashboard-restock-reason"
+                type="text"
+                name="restockReason"
+                [(ngModel)]="restockReason"
+                required
+                maxlength="255"
+                placeholder="Ej. Compra a proveedor"
+                class="nb-input w-full p-2 text-xs rounded"
+              />
+              <div class="flex flex-wrap gap-1 mt-1.5">
+                @for (r of ['Compra a proveedor', 'Devolución de cliente', 'Ajuste de inventario']; track r) {
+                  <button
+                    type="button"
+                    class="nb-btn px-2.5 py-1 text-[11px] font-bold rounded text-black hover:bg-[#FFE600]"
+                    [class.bg-[#FFE600]]="restockReason === r"
+                    [class.bg-white]="restockReason !== r"
+                    (click)="restockReason = r"
+                  >
+                    {{ r }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            @if (restockError) {
+              <div class="p-3 bg-[#FF5A5F] text-white border-2 border-black rounded text-xs font-bold">
+                {{ restockError }}
+              </div>
+            }
+
+            <div class="flex items-center justify-end gap-3 pt-3 border-t-2 border-black/15">
+              <button
+                type="button"
+                class="nb-btn bg-white hover:bg-neutral-100 text-black px-4 py-2 text-xs font-black rounded"
+                (click)="closeRestock()"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                class="nb-btn bg-[#4ADE80] hover:bg-green-400 text-black px-4 py-2 text-xs font-black rounded gap-1.5"
+                [disabled]="restockSaving"
+              >
+                <dt-icon name="plus" sizeClass="w-3.5 h-3.5" />
+                <span>{{ restockSaving ? 'Guardando…' : 'Agregar al stock' }}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
   `,
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly modalLock = inject(ModalLockService);
+  private readonly toast = inject(ToastService);
   readonly localDate = localDate;
   data: Dashboard | null = null;
   loading = true;
   error = '';
 
+  restockPart: Part | null = null;
+  restockQuantity = 1;
+  restockReason = 'Compra a proveedor';
+  restockError = '';
+  restockSaving = false;
+
   ngOnInit(): void {
     void this.load();
   }
 
-  async load(): Promise<void> {
-    this.loading = true;
+  ngOnDestroy(): void {
+    if (this.restockPart) {
+      this.restockPart = null;
+      this.modalLock.unlock();
+    }
+  }
+
+  async load(silent = false): Promise<void> {
+    if (!silent) this.loading = true;
     this.error = '';
     try {
       this.data = await this.api.dashboard();
     } catch {
-      this.error = 'No se pudo conectar con el servidor de inventario.';
+      if (!silent) this.error = 'No se pudo conectar con el servidor de inventario.';
     } finally {
       this.loading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+  restockPreviewStock(): number {
+    if (!this.restockPart) return 0;
+    const qty = Number(this.restockQuantity);
+    return this.restockPart.stock + (Number.isInteger(qty) && qty > 0 ? qty : 0);
+  }
+
+  openRestock(part: Part): void {
+    if (!this.restockPart) this.modalLock.lock();
+    this.restockPart = part;
+    this.restockQuantity = 1;
+    this.restockReason = 'Compra a proveedor';
+    this.restockError = '';
+  }
+
+  closeRestock(force = false): void {
+    if (!this.restockPart || (this.restockSaving && !force)) return;
+    this.restockPart = null;
+    this.restockError = '';
+    this.modalLock.unlock();
+  }
+
+  async submitRestock(): Promise<void> {
+    if (!this.restockPart || this.restockSaving) return;
+    this.restockError = '';
+    const quantity = Number(this.restockQuantity);
+    const reason = this.restockReason.trim();
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      this.restockError = 'La cantidad debe ser un número entero mayor a 0.';
+      return;
+    }
+    if (!reason) {
+      this.restockError = 'Indica el motivo del ingreso.';
+      return;
+    }
+
+    this.restockSaving = true;
+    const part = this.restockPart;
+    try {
+      const result = await this.api.createMovement({
+        part_id: part.id,
+        kind: 'entry',
+        quantity,
+        reason,
+      });
+      this.closeRestock(true);
+      await this.load(true);
+      this.toast.show(`Se agregaron ${quantity} ud(s) a «${part.name}». Stock actual: ${result.stock} uds.`, 'success');
+    } catch (err: any) {
+      this.restockError = err?.error?.error?.message || 'No se pudo registrar la reposición.';
+    } finally {
+      this.restockSaving = false;
       this.cdr.markForCheck();
     }
   }
